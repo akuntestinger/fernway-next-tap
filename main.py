@@ -1,3 +1,5 @@
+"""Deliver the Fernway checkout-copy entry for this bounty."""
+
 import os
 from pathlib import Path
 
@@ -15,16 +17,32 @@ Thursday's van is full. Pick Friday instead.
 Last score: 9/10. The shift lead: "That's it. Start Monday."
 """
 
+def check_entry(text):
+    """Guard the fixed entry against accidental edits before writing."""
+    lines = text.splitlines()
+    assert len(text) == 625, "entry length changed"
+    assert len(lines) == 12, "entry line count changed"
+    assert text.endswith("\n"), "entry needs a trailing newline"
+    assert lines[-1].startswith("Last score: 9/10."), "bad closing line"
+    assert "http" not in text.lower(), "entry must stay link-free"
 
-def main() -> None:
-    assert len(ENTRY) <= 1000
-    assert ENTRY.count("\n") == 12
-    output_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
-    output_dir.mkdir(parents=True, exist_ok=True)
-    output_path = output_dir / "entry.txt"
-    output_path.write_text(ENTRY, encoding="utf-8")
-    os.chmod(output_path, 0o644)
+def output_folder():
+    """Use the harness-provided folder, falling back to /output."""
+    return Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
 
+def write_entry():
+    """Validate, then write entry.txt as UTF-8 with readable permissions."""
+    check_entry(ENTRY)
+    folder = output_folder()
+    folder.mkdir(parents=True, exist_ok=True)
+    target = folder / "entry.txt"
+    target.write_text(ENTRY, encoding="utf-8")
+    os.chmod(target, 0o644)  # file only; leave the folder alone
+    return target
+
+def main():
+    written = write_entry()
+    print(f"Wrote {len(ENTRY)} characters to {written}")
 
 if __name__ == "__main__":
     main()
