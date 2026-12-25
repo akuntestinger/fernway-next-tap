@@ -1,6 +1,3 @@
-#!/usr/bin/env python3
-"""Write the Fernway small-job entry to the make.fun output file."""
-
 import os
 from pathlib import Path
 
@@ -21,12 +18,12 @@ Last score: 9/10. The shift lead: "That's it. Start Monday."
 
 def main() -> None:
     assert len(ENTRY) <= 1000
-    assert ENTRY.endswith("\n")
+    assert ENTRY.count("\n") == 12
     output_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
     output_dir.mkdir(parents=True, exist_ok=True)
-    output_file = output_dir / "entry.txt"
-    output_file.write_text(ENTRY, encoding="utf-8")
-    os.chmod(output_file, 0o644)
+    output_path = output_dir / "entry.txt"
+    output_path.write_text(ENTRY, encoding="utf-8")
+    os.chmod(output_path, 0o644)
 
 
 if __name__ == "__main__":
